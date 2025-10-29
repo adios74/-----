@@ -1,0 +1,25 @@
+#!/bin/bash
+output=$($1 2>&1)
+exit_code=$?
+expected_exit_code=$2
+expected_output_file=$3
+
+if [ $exit_code -eq 0 ]; then
+    echo "FAILED: Expected non-zero exit code, but got 0"
+    echo "Output: $output"
+    exit 1
+fi
+
+if [ $exit_code -ne $expected_exit_code ]; then
+    echo "FAILED: Expected exit code $expected_exit_code, but got $exit_code"
+    echo "Output: $output"
+    exit 1
+fi
+
+if ! diff <(echo "$output") "$expected_output_file" > /dev/null; then
+    echo "FAILED: Output mismatch with file $expected_output_file"
+    echo "Expected:"
+    cat "$expected_output_file"
+    echo "Got: $output"
+    exit 1
+fi
