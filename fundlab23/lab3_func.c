@@ -7,6 +7,9 @@
 #include "lab3.h"
 
 
+
+
+
 errorCode convert(const char* num, int *answer, int system) {
     if (num == NULL || answer == NULL) {
         return INPUT_ERROR;
