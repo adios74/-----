@@ -17,5 +17,9 @@ typedef enum errors {
 
 errorCode bracketStackInit(bracketStack *stack, int capacity);
 errorCode deleteBracketStack(bracketStack *stack);
+int isBracketStackEmpty(bracketStack *stack);
+errorCode pushBracket(bracketStack *stack, char ch);
+char topBracket(bracketStack *stack);
+errorCode checkString(char *str);
 
 #endif
