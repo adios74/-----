@@ -20,6 +20,6 @@ errorCode deleteBracketStack(bracketStack *stack);
 int isBracketStackEmpty(bracketStack *stack);
 errorCode pushBracket(bracketStack *stack, char ch);
 char topBracket(bracketStack *stack);
-errorCode checkString(char *str);
+errorCode checkString(const char *str);
 
 #endif

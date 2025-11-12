@@ -99,7 +99,7 @@ errorCode checkBrackets(char ch, bracketStack *stack) {
     return NO_ERRORS;
 }
 
-errorCode checkString(char *str) {
+errorCode checkString(const char *str) {
     bracketStack stack;
     if (bracketStackInit(&stack, 10) != NO_ERRORS) {
         return STACK_ERROR;

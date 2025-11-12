@@ -2,6 +2,16 @@
 #include <string.h>
 #include "lab3.h"
 
+unsigned int increment(unsigned int num) {
+    unsigned int a = 1;
+    while (a != 0) {
+        unsigned int sum = num ^ a;
+        a = (num & a) << 1;
+        num = sum;
+    }
+    return num;
+}
+
 errorCode convertToSystem(unsigned int num, unsigned int r) {
     if (r < 1 || r > 5) {
         printf("Степень основания системы счисления должна быть в диапазоне от 1 до 5.\n");
@@ -13,10 +23,9 @@ errorCode convertToSystem(unsigned int num, unsigned int r) {
     char answer[BUFSIZ];
     unsigned int idx = 0;
     while (num != 0) {
-        unsigned int remainder;
-        remainder = num & system;
+        unsigned int remainder = num & system;
         answer[idx] = digits[remainder];
-        idx++;
+        idx = increment(idx);
         num = num >> r;
     }
     if (idx == 0) {
