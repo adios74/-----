@@ -8,4 +8,6 @@ typedef enum errors {
     CONVERTION_ERROR = 3
 }errorCode;
 
+errorCode convertToSystem(unsigned int num, unsigned int r);
+
 #endif
