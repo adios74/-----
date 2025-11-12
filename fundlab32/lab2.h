@@ -6,6 +6,13 @@
 #error "VECTOR_TYPE is not defined"
 #endif
 
+typedef enum errors {
+    NO_ERRORS = 0,
+    INPUT_ERROR = 1,
+    MEMORY_ERROR = 2,
+    STACK_ERROR = 3
+}errorCode;
+
 typedef struct {
     VECTOR_TYPE *data;
     size_t size;
