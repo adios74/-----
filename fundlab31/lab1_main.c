@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "lab3.h"
+#include "lab1.h"
 
 
 int main() {

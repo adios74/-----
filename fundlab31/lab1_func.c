@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "lab3.h"
+#include "lab1.h"
 
 unsigned int increment(unsigned int num) {
     unsigned int a = 1;
@@ -33,7 +33,7 @@ errorCode convertToSystem(int num, unsigned int r) {
         num = increment(~num);
     }
     char digits[] = "0123456789ABCDEFGHIJKLMNOPQRSTU";
-    unsigned int systems[6] = {0x0, 0x1, 0x3, 0x7, 0xF, 0x1F};
+    unsigned int systems[] = {0x0, 0x1, 0x3, 0x7, 0xF, 0x1F};
     unsigned int system = systems[r];
     char answer[BUFSIZ];
     unsigned int idx = 0;

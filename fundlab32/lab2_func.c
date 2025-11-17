@@ -4,7 +4,7 @@
 
 Vector create_vector(size_t initial_capacity, VECTOR_TYPE (*CopyFunc)(VECTOR_TYPE), void (*DeleteFunc)(VECTOR_TYPE)) {
     Vector v;
-    v.data = (Vector *)malloc(initial_capacity * sizeof(Vector));
+    v.data = (Vector *)malloc(initial_capacity * sizeof(VECTOR_TYPE));
     if (v.data == NULL) {
         v.size = 0;
         v.capacity = 0;
@@ -20,13 +20,15 @@ Vector create_vector(size_t initial_capacity, VECTOR_TYPE (*CopyFunc)(VECTOR_TYP
 }
 
 void erase_vector(Vector *v) {
-    if (v->data != 0 && v->DeleteVoidPtr != NULL) {
-        for (size_t i = 0; i < v->size; i++) {
-            v->DeleteVoidPtr(v->data[i]);
+    if (v->data != NULL) {
+        if (v->DeleteVoidPtr != NULL) {
+            for (size_t i = 0; i < v->size; i++) {
+                v->DeleteVoidPtr(v->data[i]);
+            }
         }
         free(v->data);
-        v->data = NULL;
     }
+    v->data = NULL;
     v->capacity = 0;
     v->size = 0;
 }
@@ -38,15 +40,34 @@ int is_equal_vector(const Vector *v1, const Vector *v2) {
     if (v1 == v2) {
         return 1;
     }
-    if (v1->size == v2->size) {
-        for (size_t i = 0; i < v1->size; i++) {
-            if (v1->data[i] != v2->data[i]) {
-                return 0;
-            }
-        }
-        return 1;
+    if (v1->size != v2->size) {
+        return 0;
     }
-    return 0;
+    #if VECTOR_TYPE == int
+    for (size_t i = 0; i < v1->size; i++) {
+        if (v1->data[i] != v2->data[i]) {
+            return 0;
+        }
+    }
+    return 1;
+    #elif VECTOR_TYPE == double
+    for (size_t i = 0; i < v1->size; i++) {
+        double difference = v1->data[i] - v2->data[i];
+        if (difference < -1e12 || difference > 1e12) {
+            return 0;
+        }
+    }
+    return 1;
+    #elif VECTOR_TYPE == char
+    for (size_t i = 0; i < v1->size; i++) {
+        if (v1->data[i] != v2->data[i]) {
+            return 0;
+        }
+    }
+    return 1;
+    #else
+    #error "VECTOR_TYPE is not supported"
+    #endif
 }
 
 
