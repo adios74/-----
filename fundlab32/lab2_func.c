@@ -19,7 +19,7 @@ Vector create_vector(size_t initial_capacity, VECTOR_TYPE (*CopyFunc)(VECTOR_TYP
     return v;
 }
 
-void erase_vector(Vector *v) {
+errorCode erase_vector(Vector *v) {
     if (v->data != NULL) {
         if (v->DeleteVoidPtr != NULL) {
             for (size_t i = 0; i < v->size; i++) {
@@ -31,6 +31,7 @@ void erase_vector(Vector *v) {
     v->data = NULL;
     v->capacity = 0;
     v->size = 0;
+    return NO_ERRORS;
 }
 
 int is_equal_vector(const Vector *v1, const Vector *v2) {
@@ -70,4 +71,33 @@ int is_equal_vector(const Vector *v1, const Vector *v2) {
     #endif
 }
 
+errorCode push_back_vector(Vector *v, VECTOR_TYPE value) {
+    if (v->size == v->capacity) {
+        if (v->capacity == 0) {
+            v->capacity = 1;
+        } else {
+            v->capacity *= 2;
+        }
+        v->data = realloc(v->data, v->capacity * sizeof(VECTOR_TYPE));
+        if (v->data == NULL) {
+            return MEMORY_ERROR;
+        }
+    }
+    v->data[v->size] = value;
+    v->size += 1;
+    return NO_ERRORS;
+}
 
+errorCode delete_at_vector(Vector *v, size_t index) {
+    if (v->size <= index) {
+        return VECTOR_ERROR;
+    }
+    if (v->DeleteVoidPtr != NULL) {
+        v->DeleteVoidPtr(v->data[index]);
+    }
+    for (size_t i = index; i != v->size - 1; i++) {
+        v->data[i] = v->data[i + 1];
+    }
+    v->size -= 1;
+    return NO_ERRORS;
+}

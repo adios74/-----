@@ -10,8 +10,8 @@ typedef enum errors {
     NO_ERRORS = 0,
     INPUT_ERROR = 1,
     MEMORY_ERROR = 2,
-    STACK_ERROR = 3
-}errorCode;
+    VECTOR_ERROR = 3
+} errorCode;
 
 typedef struct {
     VECTOR_TYPE *data;
@@ -22,13 +22,13 @@ typedef struct {
 } Vector;
 
 Vector create_vector(size_t initial_capacity, VECTOR_TYPE (*CopyFunc)(VECTOR_TYPE), void (*DeleteFunc)(VECTOR_TYPE));
-void erase_vector(Vector *v);
+errorCode erase_vector(Vector *v);
 int is_equal_vector(const Vector *v1, const Vector *v2);
-void copy_vector(Vector *dest, const Vector *src);
+errorCode copy_vector(Vector *dest, const Vector *src);
 Vector *copy_vector_new(const Vector *src);
-void push_back_vector(Vector *v, VECTOR_TYPE value);
-void delete_at_vector(Vector *v, size_t index);
+errorCode push_back_vector(Vector *v, VECTOR_TYPE value);
+errorCode delete_at_vector(Vector *v, size_t index);
 VECTOR_TYPE get_at_vector(const Vector *v, size_t index);
-void delete_vector(Vector *v);
+errorCode delete_vector(Vector *v);
 
 #endif
