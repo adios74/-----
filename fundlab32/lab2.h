@@ -1,6 +1,8 @@
 #ifndef LAB2_H
 #define LAB2_H
 #include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
 
 #ifndef VECTOR_TYPE
 #error "VECTOR_TYPE is not defined"

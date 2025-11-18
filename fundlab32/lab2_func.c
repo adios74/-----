@@ -4,7 +4,7 @@
 
 Vector create_vector(size_t initial_capacity, VECTOR_TYPE (*CopyFunc)(VECTOR_TYPE), void (*DeleteFunc)(VECTOR_TYPE)) {
     Vector v;
-    v.data = (Vector *)malloc(initial_capacity * sizeof(VECTOR_TYPE));
+    v.data = (VECTOR_TYPE*)malloc(initial_capacity * sizeof(VECTOR_TYPE));
     if (v.data == NULL) {
         v.size = 0;
         v.capacity = 0;
@@ -54,7 +54,7 @@ int is_equal_vector(const Vector *v1, const Vector *v2) {
     #elif VECTOR_TYPE == double
     for (size_t i = 0; i < v1->size; i++) {
         double difference = v1->data[i] - v2->data[i];
-        if (difference < -1e12 || difference > 1e12) {
+        if (fabs(difference) < 1e-12) {
             return 0;
         }
     }
@@ -100,4 +100,61 @@ errorCode delete_at_vector(Vector *v, size_t index) {
     }
     v->size -= 1;
     return NO_ERRORS;
+}
+
+VECTOR_TYPE get_at_vector(const Vector *v, size_t index) {
+    return v->data[index];
+}
+
+errorCode delete_vector(Vector *v) {
+    if (v == NULL) {
+        return INPUT_ERROR;
+    }
+    erase_vector(v);
+    free(v);
+    return NO_ERRORS;
+}
+
+errorCode copy_vector(Vector *dest, const Vector *src) {
+    if (dest == NULL || src == NULL) {
+        return INPUT_ERROR;
+    }
+    if (dest->capacity <= src->size) {
+        dest->data = realloc(dest->data, src->size * sizeof(VECTOR_TYPE));
+        if (dest->data == NULL) {
+            return MEMORY_ERROR;
+        }
+        dest->capacity = src->size;
+    } 
+    if (dest->DeleteVoidPtr != NULL) {
+        for (size_t i = 0; i < dest->size; i++) {
+            dest->DeleteVoidPtr(dest->data[i]);
+        }
+    }
+    for (size_t i = 0; i < src->size; i++) {
+        if (dest->CopyVoidPtr != NULL) {
+            dest->data[i] = dest->CopyVoidPtr(src->data[i]);
+        } else {
+            dest->data[i] = src->data[i];
+        } 
+    }
+    dest->size = src->size;
+    return NO_ERRORS;
+}
+
+Vector *copy_vector_new(const Vector *src) {
+    if (src == NULL) {
+        return NULL;
+    }
+    Vector *dest = malloc(sizeof(Vector));
+    *dest = create_vector(src->capacity, src->CopyVoidPtr, src->DeleteVoidPtr);
+    for (size_t i = 0; i < src->size; i++) {
+        if (dest->CopyVoidPtr != NULL) {
+            dest->data[i] = dest->CopyVoidPtr(src->data[i]);
+        } else {
+            dest->data[i] = src->data[i];
+        } 
+    }
+    dest->size = src->size;
+    return dest;
 }
