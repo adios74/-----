@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
-#define VECTOR_TYPE int
 #include "lab2.h"
 
 Vector create_vector(size_t initial_capacity, VECTOR_TYPE (*CopyFunc)(VECTOR_TYPE), void (*DeleteFunc)(VECTOR_TYPE)) {
@@ -69,7 +68,7 @@ int is_equal_vector(const Vector *v1, const Vector *v2) {
         #error "VECTOR_TYPE is not supported."
         #endif
     #else
-    #error "VECTOR_TYPE is not defined.
+    #error "VECTOR_TYPE is not defined."
     #endif
 }
 
@@ -83,7 +82,7 @@ errorCode push_back_vector(Vector *v, VECTOR_TYPE value) {
         } else {
             v->capacity *= 2;
         }
-        v->data = (VECTOR_TYPE*)realloc(v->data, v->capacity * 2 * sizeof(VECTOR_TYPE));
+        v->data = (VECTOR_TYPE*)realloc(v->data, v->capacity * sizeof(VECTOR_TYPE));
         if (v->data == NULL) {
             return MEMORY_ERROR;
         }
@@ -116,8 +115,8 @@ errorCode delete_at_vector(Vector *v, size_t index) {
 
 VECTOR_TYPE get_at_vector(const Vector *v, size_t index) {
     if (v == NULL || index >= v->size) {
-        fprintf(stderr, "Нет такого индекса.\n");
-        exit(1);
+        printf("Нет такого индекса.\n");
+        return 0;
     }
     return v->data[index];
 }
@@ -138,7 +137,7 @@ errorCode copy_vector(Vector *dest, const Vector *src) {
         return INPUT_ERROR;
     }
     if (dest->capacity <= src->size) {
-        dest->data = (VECTOR_TYPE*)realloc(dest->data, src->size * 2 * sizeof(VECTOR_TYPE));
+        dest->data = (VECTOR_TYPE*)realloc(dest->data, src->size * sizeof(VECTOR_TYPE));
         if (dest->data == NULL) {
             return MEMORY_ERROR;
         }
@@ -165,13 +164,12 @@ Vector *copy_vector_new(const Vector *src) {
     if (src == NULL) {
         return NULL;
     }
-    Vector *dest = (Vector*)(sizeof(Vector));
+    Vector *dest = (Vector*)malloc(sizeof(Vector));
     if (dest == NULL) {
         return NULL;
     }
     *dest = create_vector(src->capacity, src->CopyVoidPtr, src->DeleteVoidPtr);
     if (dest->data == NULL) {
-        free(dest);
         return NULL;
     }
     for (size_t i = 0; i < src->size; i++) {
