@@ -69,6 +69,10 @@ int isSeparator(char c) {
     return c == ' ' || c == '\t' || c == '\v' || c == '\r';
 }
 
+int isOpeartor(char c) {
+    return c == '*' || c == '/' || c == '+' || c == '-' || c == '^';
+}
+
 int precedence(char op) {
     if (op == '~') {
         return 4;
@@ -80,4 +84,114 @@ int precedence(char op) {
         return 1;
     }
     return 0;
+}
+
+errorCode power(int base, int num, long long *out) {
+    if (num < 0) {
+        printf("Возведение числа в отрицательную степень не поддерживается.\n");
+        return INPUT_ERROR;
+    }
+    int sign = 0;
+    if (base < 0) {
+        sign = 1;
+        base *= -1;
+    }
+    long long res = 1;
+    for (int i = 0; i < num; i++) {
+        if (res > LLONG_MAX / base) {
+            printf("Переполнение.\n");
+            return MEMORY_ERROR;
+        }
+        res *= base;
+    }
+    if (sign && (num % 2) != 0) {
+        res *= -1;
+    }
+    *out = res;
+    return NO_ERRORS; 
+}
+
+errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count) {
+    Stack ops;
+    if (!stackInit(&ops, 32)) {
+        return STACK_ERROR;
+    }
+    int idx = 0;
+    int k = 0;
+    int waitForMinus = 0;
+    while (expression[idx]) {
+        if (isSeparator(expression[idx])) {
+            idx++;
+            continue;
+        } 
+        if (isDigit(expression[idx])) {
+            int j = 0;
+            while (isDigit(expression[idx]) && j < TOKEN_LEN - 1) {
+                res[k][j] = expression[idx];
+                idx++;
+                j++;
+            }
+            res[k][j] = '\0';
+            k++;
+            waitForMinus = 0;
+            continue;
+        }
+        if (isBigLetter(expression[idx])) {
+            res[k][0] = expression[idx];
+            idx++;
+            res[k][1] = '\0';
+            k++;
+            waitForMinus = 0;
+            continue;
+        }
+        if (expression[idx] == '(') {
+            pushElement(&ops, '(');
+            waitForMinus = 1;
+            idx++;
+            continue;
+        }
+        if (expression[idx] == ')') {
+            while (!isStackEmpty(&ops) && topElement(&ops) != '(') {
+                char c = popElement(&ops);
+                res[k][0] = c;
+                res[k][1] = '\0';
+                k++;
+            }
+            if (isStackEmpty(&ops)) {
+                deleteStack(&ops);
+                return INPUT_ERROR;
+            }
+            popElement(&ops);
+            waitForMinus = 0;
+            idx++;
+            continue;
+        }
+        if (isOpeartor(expression[idx])) {
+            char o = expression[idx];
+            if (o == '-' && waitForMinus) {
+                o = '~';
+            }
+            while (!isStackEmpty(&ops)) {
+                char c = topElement(&ops);
+                if (c == '(') {
+                    break;
+                }
+                if (precedence(c) > precedence(o) || (precedence(c) == precedence(o) && o != '^' && o != '~')) {
+                    c = popElement(&ops);
+                    res[k][0] = c;
+                    res[k][1] = '\0';
+                    k++;
+                } else {
+                    break;
+                }
+            }
+            pushElement(&ops, o);
+            waitForMinus = 1;
+            idx++;
+            continue;
+        }
+        deleteStack(&ops);
+        *count = k;
+        return NO_ERRORS;
+    }
 }

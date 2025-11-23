@@ -35,5 +35,7 @@ int isDigit(char c);
 int isBigLetter(char c);
 int isSeparator(char c);
 int precedence(char op);
+errorCode power(int base, int num, long long *out);
+errorCode toPostfix(const char *expression, char out[][TOKEN_LEN], int *count);
 
 #endif
