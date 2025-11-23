@@ -1,0 +1,8 @@
+[1] A = 4
+ | A=4 | Assignment
+[2] print(A)
+ | A=4 | Print
+[3] B = 4^2 - 17 * -A
+ | A=4, B=84 | Assignment
+[4] print(4 - B + A)
+ | A=4, B=84 | Print

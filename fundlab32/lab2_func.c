@@ -82,10 +82,11 @@ errorCode push_back_vector(Vector *v, VECTOR_TYPE value) {
         } else {
             v->capacity *= 2;
         }
-        v->data = (VECTOR_TYPE*)realloc(v->data, v->capacity * sizeof(VECTOR_TYPE));
-        if (v->data == NULL) {
+        VECTOR_TYPE *newdata = (VECTOR_TYPE*)realloc(v->data, v->capacity * sizeof(VECTOR_TYPE));
+        if (newdata == NULL) {
             return MEMORY_ERROR;
         }
+        v->data = newdata;
     }
     if (v->CopyVoidPtr != NULL) {
         v->data[v->size] = v->CopyVoidPtr(value);
@@ -136,11 +137,15 @@ errorCode copy_vector(Vector *dest, const Vector *src) {
     if (dest == NULL || src == NULL) {
         return INPUT_ERROR;
     }
+    if (dest == src) {
+        return NO_ERRORS;
+    }
     if (dest->capacity <= src->size) {
-        dest->data = (VECTOR_TYPE*)realloc(dest->data, src->size * sizeof(VECTOR_TYPE));
-        if (dest->data == NULL) {
+        VECTOR_TYPE *newdata = (VECTOR_TYPE*)realloc(dest->data, src->size * sizeof(VECTOR_TYPE));
+        if (newdata == NULL) {
             return MEMORY_ERROR;
         }
+        dest->data = newdata;
         dest->capacity = src->size;
     } 
     if (dest->DeleteVoidPtr != NULL) {
