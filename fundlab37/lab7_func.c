@@ -5,6 +5,22 @@
 #include <ctype.h>
 #include "lab7.h"
 
+errorCode convert(const char* num, long *answer) {
+    if (num == NULL || answer == NULL) {
+        return CONVERTION_ERROR;
+    }
+    char *end;
+    long long x = strtol(num, &end, 10);
+    if (*end != '\0') {
+        return CONVERTION_ERROR;
+    }
+    if (x >= LONG_MAX || x <= LONG_MIN) {
+        return CONVERTION_ERROR;
+    }
+    *answer = (long)x;
+    return NO_ERRORS;
+}
+
 errorCode stackInit(Stack *stack, int capacity) {
     stack->data = (char *)malloc(capacity * sizeof(char));
     if (stack->data == NULL) {
@@ -65,11 +81,15 @@ int isBigLetter(char c) {
     return c <= 'Z' && c >= 'A';
 }
 
+int isSmallLetter(char c) {
+    return c <= 'z' && c >= 'a';
+}
+
 int isSeparator(char c) {
     return c == ' ' || c == '\t' || c == '\v' || c == '\r';
 }
 
-int isOpeartor(char c) {
+int isOperator(char c) {
     return c == '*' || c == '/' || c == '+' || c == '-' || c == '^';
 }
 
@@ -86,7 +106,7 @@ int precedence(char op) {
     return 0;
 }
 
-errorCode power(int base, int num, long long *out) {
+errorCode power(int base, int num, long *out) {
     if (num < 0) {
         printf("Возведение числа в отрицательную степень не поддерживается.\n");
         return INPUT_ERROR;
@@ -96,9 +116,9 @@ errorCode power(int base, int num, long long *out) {
         sign = 1;
         base *= -1;
     }
-    long long res = 1;
+    long res = 1;
     for (int i = 0; i < num; i++) {
-        if (res > LLONG_MAX / base) {
+        if (res > LONG_MAX / base) {
             printf("Переполнение.\n");
             return MEMORY_ERROR;
         }
@@ -113,17 +133,21 @@ errorCode power(int base, int num, long long *out) {
 
 errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count) {
     Stack ops;
-    if (!stackInit(&ops, 32)) {
+    if (stackInit(&ops, 32) != NO_ERRORS) {
         return STACK_ERROR;
     }
     int idx = 0;
     int k = 0;
-    int waitForMinus = 0;
+    int waitForMinus = 1;
     while (expression[idx]) {
         if (isSeparator(expression[idx])) {
             idx++;
             continue;
         } 
+        if (isSmallLetter(expression[idx])) {
+            deleteStack(&ops);
+            return INPUT_ERROR;
+        }
         if (isDigit(expression[idx])) {
             int j = 0;
             while (isDigit(expression[idx]) && j < TOKEN_LEN - 1) {
@@ -166,7 +190,7 @@ errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count) {
             idx++;
             continue;
         }
-        if (isOpeartor(expression[idx])) {
+        if (isOperator(expression[idx])) {
             char o = expression[idx];
             if (o == '-' && waitForMinus) {
                 o = '~';
@@ -191,20 +215,31 @@ errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count) {
             continue;
         }
     }
-    deleteStack(&ops);
+    while (!isStackEmpty(&ops)) {
+        char c = popElement(&ops);
+        if (c == '(') {
+            deleteStack(&ops);
+            return INPUT_ERROR;
+        }
+        res[k][0] = c;
+        res[k][1] = '\0';
+        k++;
+    }
     *count = k;
+    deleteStack(&ops);
     return NO_ERRORS;
 }
 
-errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int count, long long *out) {
-    long long res[256];
+errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int count, long *out) {
+    long res[256];
     int res_idx = 0;
     for (int idx = 0; idx < count; idx++) {
         char *token = tokens[idx];
         if (isDigit(token[0])) {
-            long long num = 0;
-            for (int j = 0; token[j]; j++) {
-                num = num * 10 + (token[j] - '0');
+            long num;
+            if (convert(token, &num) != NO_ERRORS) {
+                printf("Ошибка перевода числа.\n");
+                return INPUT_ERROR;
             }
             res[res_idx] = num;
             res_idx++;
@@ -228,16 +263,16 @@ errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int co
             res[res_idx - 1] *= -1;
             continue;
         }
-        if (isOpeartor(token[0]) && token[1] == '\0') {
+        if (isOperator(token[0]) && token[1] == '\0') {
             if (res_idx < 2) {
                 printf("Ошибка выражения.\n");
                 return INPUT_ERROR;
             }
-            long long y = res[res_idx - 1];
+            long y = res[res_idx - 1];
             res_idx--;
-            long long x = res[res_idx - 1];
+            long x = res[res_idx - 1];
             res_idx--; 
-            long long inter_res = 0;
+            long inter_res = 0;
             switch (token[0]) {
                 case '+': {
                     inter_res = x + y;
@@ -267,6 +302,7 @@ errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int co
                 }
             }
             res[res_idx] = inter_res;
+            res_idx++;
             continue;
         } else {
             return INPUT_ERROR;
@@ -292,11 +328,25 @@ errorCode write(Variables *all_vars, int line_num, const char *text, const char 
             if (!first_var) {
                 fprintf(file, ", ");
             }
-            fprintf(file, "%c=%lld", 'A' + i, all_vars->vars[i]);
+            fprintf(file, "%c=%ld", 'A' + i, all_vars->vars[i]);
             first_var = 0;
         }
     }
     fprintf(file, " | %s\n", type);
     fclose(file);
+    return NO_ERRORS;
+}
+
+errorCode calculateExpression(Variables *all_vars, const char *expr, long *res) {
+    char polish[MAX_TOKENS][TOKEN_LEN];
+    int count = 0;
+    if (toPostfix(expr, polish, &count) != NO_ERRORS) {
+        printf("Ошибка в данных.\n");
+        return INPUT_ERROR;
+    }
+    if (calculatePostfix(all_vars, polish, count, res) != NO_ERRORS) {
+        printf("Ошибка в данных.\n");
+        return INPUT_ERROR;
+    }
     return NO_ERRORS;
 }

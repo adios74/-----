@@ -29,7 +29,7 @@ int main() {
         }
         if (strncmp(ptr, "print", 5) == 0) {
             char *ptr1 = strchr(ptr, '(');
-            char *ptr2 = strchr(ptr, ')');
+            char *ptr2 = strrchr(ptr, ')');
             if (!ptr1 || !ptr2 || ptr2 < ptr1) {
                 printf("Ошибка в данных.\n");
                 write(&all_vars, line_num, initial_line, "Error");
@@ -39,20 +39,13 @@ int main() {
             int length = ptr2 - ptr1 - 1;
             strncpy(expression, ptr1 + 1, length);
             expression[length] = '\0';
-            char polish[MAX_TOKENS][TOKEN_LEN];
-            int count = 0;
-            if (toPostfix(expression, polish, &count) != NO_ERRORS) {
-                printf("Ошибка в данных.\n");
+            
+            long num;
+            if (calculateExpression(&all_vars, expression, &num) != NO_ERRORS) {
                 write(&all_vars, line_num, initial_line, "Error");
                 continue;
             }
-            long long num;
-            if (calculatePostfix(&all_vars, polish, count, &num) != NO_ERRORS) {
-                printf("Ошибка в данных.\n");
-                write(&all_vars, line_num, initial_line, "Error");
-                continue;
-            }
-            printf("%lld\n", num);
+            printf("%ld\n", num);
             write(&all_vars, line_num, initial_line, "Print");
             continue;
         }
@@ -62,19 +55,22 @@ int main() {
             while (*ptr == ' ' || *ptr == '\t') {
                 ptr++;
             }
-            char polish[MAX_TOKENS][TOKEN_LEN];
-            int count = 0;
-            if (toPostfix(ptr, polish, &count) != NO_ERRORS) {
+            if (*ptr != '=') {
                 printf("Ошибка в данных.\n");
                 write(&all_vars, line_num, initial_line, "Error");
                 continue;
             }
-            long long num;
-            if (calculatePostfix(&all_vars, polish, count, &num) != NO_ERRORS) {
-                printf("Ошибка в данных.\n");
+            ptr++;
+            while (*ptr == ' ' || *ptr == '\t') {
+                ptr++;
+            }
+
+            long num;
+            if (calculateExpression(&all_vars, ptr, &num) != NO_ERRORS) {
                 write(&all_vars, line_num, initial_line, "Error");
                 continue;
             }
+
             int id = variable - 'A';
             all_vars.vars[id] = num;
             all_vars.initialized[id] = 1;

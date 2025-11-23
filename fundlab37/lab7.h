@@ -11,11 +11,12 @@ typedef enum errors {
     INPUT_ERROR = 1,
     MEMORY_ERROR = 2,
     STACK_ERROR = 3,
-    FILE_ERROR = 4
+    FILE_ERROR = 4,
+    CONVERTION_ERROR = 5
 }errorCode;
 
 typedef struct {
-    long long vars[26];
+    long vars[26];
     int initialized[26];
 } Variables;
 
@@ -33,11 +34,14 @@ char popElement(Stack *stack);
 char topElement(Stack *stack);
 int isDigit(char c);
 int isBigLetter(char c);
+int isSmallLetter(char c);
 int isSeparator(char c);
 int precedence(char op);
-errorCode power(int base, int num, long long *out);
+int isOperator(char c);
+errorCode power(int base, int num, long *out);
 errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count);
-errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int count, long long *out);
+errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int count, long *out);
 errorCode write(Variables *all_vars, int line_num, const char *text, const char *type);
+errorCode calculateExpression(Variables *all_vars, const char *expr, long *res);
 
 #endif
