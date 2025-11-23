@@ -190,10 +190,10 @@ errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count) {
             idx++;
             continue;
         }
-        deleteStack(&ops);
-        *count = k;
-        return NO_ERRORS;
     }
+    deleteStack(&ops);
+    *count = k;
+    return NO_ERRORS;
 }
 
 errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int count, long long *out) {
@@ -276,5 +276,27 @@ errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int co
         return INPUT_ERROR;
     }
     *out = res[0];
+    return NO_ERRORS;
+}
+
+errorCode write(Variables *all_vars, int line_num, const char *text, const char *type) {
+    FILE *file = fopen("lab7.txt", "a");
+    if (file == NULL) {
+        printf("Ошибка открытия файла.\n");
+        return FILE_ERROR;
+    }
+    fprintf(file, "[%d] %s |", line_num, text);
+    int first_var = 1;
+    for (int i = 0; i < 26; i++) {
+        if (all_vars->initialized[i]) {
+            if (!first_var) {
+                fprintf(file, ", ");
+            }
+            fprintf(file, "%c=%lld", 'A' + i, all_vars->vars[i]);
+            first_var = 0;
+        }
+    }
+    fprintf(file, " | %s\n", type);
+    fclose(file);
     return NO_ERRORS;
 }

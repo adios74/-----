@@ -1,0 +1,6 @@
+[1] A = 12
+ | | Error
+[2] B = A
+ | | Error
+[3] A = 3
+ | | Error

@@ -11,7 +11,7 @@ typedef enum errors {
     INPUT_ERROR = 1,
     MEMORY_ERROR = 2,
     STACK_ERROR = 3,
-    WRONG_BRACKET = 4
+    FILE_ERROR = 4
 }errorCode;
 
 typedef struct {
@@ -37,6 +37,7 @@ int isSeparator(char c);
 int precedence(char op);
 errorCode power(int base, int num, long long *out);
 errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count);
-errorCode calculatePostfix(Variables *vars, char tokens[][TOKEN_LEN], int count, long long *out);
+errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int count, long long *out);
+errorCode write(Variables *all_vars, int line_num, const char *text, const char *type);
 
 #endif
