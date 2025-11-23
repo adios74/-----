@@ -36,6 +36,7 @@ int isBigLetter(char c);
 int isSeparator(char c);
 int precedence(char op);
 errorCode power(int base, int num, long long *out);
-errorCode toPostfix(const char *expression, char out[][TOKEN_LEN], int *count);
+errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count);
+errorCode calculatePostfix(Variables *vars, char tokens[][TOKEN_LEN], int count, long long *out);
 
 #endif

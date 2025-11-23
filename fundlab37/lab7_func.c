@@ -195,3 +195,86 @@ errorCode toPostfix(const char *expression, char res[][TOKEN_LEN], int *count) {
         return NO_ERRORS;
     }
 }
+
+errorCode calculatePostfix(Variables *all_vars, char tokens[][TOKEN_LEN], int count, long long *out) {
+    long long res[256];
+    int res_idx = 0;
+    for (int idx = 0; idx < count; idx++) {
+        char *token = tokens[idx];
+        if (isDigit(token[0])) {
+            long long num = 0;
+            for (int j = 0; token[j]; j++) {
+                num = num * 10 + (token[j] - '0');
+            }
+            res[res_idx] = num;
+            res_idx++;
+            continue;
+        }
+        if (isBigLetter(token[0]) && token[1] == '\0') {
+            int id = token[0] - 'A';
+            if (!all_vars->initialized[id]) {
+                printf("Переменная не инициализирована.\n");
+                return INPUT_ERROR;
+            }
+            res[res_idx] = all_vars->vars[id];
+            res_idx++;
+            continue;
+        }
+        if (token[0] == '~' && token[1] == '\0') {
+            if (res_idx < 1) {
+                printf("Ошибка выражения.\n");
+                return INPUT_ERROR;
+            }
+            res[res_idx - 1] *= -1;
+            continue;
+        }
+        if (isOpeartor(token[0]) && token[1] == '\0') {
+            if (res_idx < 2) {
+                printf("Ошибка выражения.\n");
+                return INPUT_ERROR;
+            }
+            long long y = res[res_idx - 1];
+            res_idx--;
+            long long x = res[res_idx - 1];
+            res_idx--; 
+            long long inter_res = 0;
+            switch (token[0]) {
+                case '+': {
+                    inter_res = x + y;
+                    break;
+                }
+                case '-': {
+                    inter_res = x - y;
+                    break;
+                }
+                case '/': {
+                    if (y == 0) {
+                        printf("Деление на ноль.\n");
+                        return INPUT_ERROR;
+                    }
+                    inter_res = x / y;
+                    break;
+                }
+                case '*': {
+                    inter_res = x * y;
+                    break;
+                }
+                case '^': {
+                    if (power((int)x, (int)y, &inter_res) != NO_ERRORS) {
+                        return INPUT_ERROR;
+                    }
+                    break;
+                }
+            }
+            res[res_idx] = inter_res;
+            continue;
+        } else {
+            return INPUT_ERROR;
+        }
+    }
+    if (res_idx != 1) {
+        return INPUT_ERROR;
+    }
+    *out = res[0];
+    return NO_ERRORS;
+}
