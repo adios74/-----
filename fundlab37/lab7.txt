@@ -1,8 +1,6 @@
-[1] A = B 
- | | Error
-[2] A = 1
- |A=1 | Assignment
-[3] B = -1
- |A=1, B=-1 | Assignment
-[4] print(C)
- |A=1, B=-1 | Error
+[1] S = 58 - 12 + 4 ^ 2 * 1 * -1 - 56 / 2
+ |S=2 | Assignment
+[2] k - 1 = 2
+ |S=2 | Error
+[3] K - 1 = B
+ |S=2 | Error
