@@ -219,3 +219,134 @@ int is_equal_list(const LinkedList *l1, const LinkedList *l2) {
     }
     return 1;
 }
+
+void push_stack(LinkedList *stack, LIST_TYPE value) { 
+    push_back_list(stack, value); 
+}
+
+LIST_TYPE* pop_stack(LinkedList *stack) { 
+    return pop_back_list(stack); 
+}
+
+LIST_TYPE* peek_stack(const LinkedList *stack) { 
+    if (!stack->tail) {
+        return NULL;
+    }
+    LIST_TYPE *val = malloc(sizeof(LIST_TYPE));
+    if (val == NULL) {
+        return NULL;
+    }
+    *val = stack->tail->data;
+    return val;
+}
+
+void enqueue(LinkedList *queue, LIST_TYPE value) { 
+    push_back_list(queue, value);
+}
+
+LIST_TYPE* dequeue(LinkedList *queue) { 
+    return pop_front_list(queue); 
+}
+
+LIST_TYPE* peek_queue(const LinkedList *queue) { 
+    if (!queue->head) {
+        return NULL;
+    }
+    LIST_TYPE *val = malloc(sizeof(LIST_TYPE));
+    if (val == NULL) {
+        return NULL;
+    }
+    *val = queue->head->data;
+    return val;
+}
+
+LinkedList copy_list(const LinkedList *src) {
+    LinkedList dst = create_list();
+    Node *cur = src->head;
+    while (cur) {
+        push_back_list(&dst, cur->data);
+        cur = cur->next;
+    }
+    return dst;
+}
+
+int is_alpha_latin(const char *s) {
+    if (!s || s[0] == '\0') {
+        return 0;
+    }
+    size_t i;
+    for (i = 0; s[i]; ++i) {
+        if (!isalpha((unsigned char)s[i]) || !( (s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= 'a' && s[i] <= 'z') )) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int is_alpha_latin_or_empty(const char *s) {
+    if (!s) {
+        return 0;
+    }
+    if (s[0] == '\0') {
+        return 1;
+    }
+    return is_alpha_latin(s);
+}
+
+int valid_date(int d, int m, int y) {
+    if (y < 1900 || y > 2025) {
+        return 0;
+    }
+    if (m < 1 || m > 12) {
+        return 0;
+    }
+    if (d < 1 || d > 31) {
+        return 0;
+    }
+    return d;
+}
+
+int valid_gender(char c) {
+    return (c == 'M' || c == 'W');
+}
+
+int id_unique(const LinkedList *list, int id) {
+    Node *cur = list->head;
+    while (cur) {
+        if (cur->data.id == id) {
+            return 0;
+        }
+        cur = cur->next;
+    }
+    return 1;
+}
+
+void print_liver(const Liver *l) {
+    if (strlen(l->patronymic)) {
+        printf("%d | %s %s %s | %02d.%02d.%04d | %c | %.2f\n",
+           l->id, l->surname, l->name, l->patronymic, l->day, l->month, l->year, l->gender, l->income);
+    } else {
+        printf("%d | %s %s - | %02d.%02d.%04d | %c | %.2f\n",
+           l->id, l->surname, l->name, l->day, l->month, l->year, l->gender, l->income);
+    }
+}
+
+int liver_compare_age(const Liver *a, const Liver *b) {
+    if (a->year != b->year) {
+        return a->year - b->year;
+    }
+    if (a->month != b->month) {
+        return a->month - b->month;
+    }
+    return a->day - b->day;
+}
+
+void insert_by_age(LinkedList *list, LIST_TYPE v) {
+    Node *cur = list->head;
+    size_t idx = 0;
+    while (cur && liver_compare_age(&cur->data, &v) > 0) {
+        cur = cur->next; 
+        idx++;
+    }
+    insert_at_list(list, idx, v);
+}

@@ -60,5 +60,19 @@ errorCode insert_at_list(LinkedList *list, size_t index, LIST_TYPE value);
 errorCode delete_at_list(LinkedList *list, size_t index);
 LIST_TYPE* get_at_list(const LinkedList *list, size_t index);
 int is_equal_list(const LinkedList *l1, const LinkedList *l2);
+void push_stack(LinkedList *stack, LIST_TYPE value);
+LIST_TYPE* pop_stack(LinkedList *stack);
+LIST_TYPE* peek_stack(const LinkedList *stack);
+void enqueue(LinkedList *queue, LIST_TYPE value);
+LIST_TYPE* dequeue(LinkedList *queue);
+LIST_TYPE* peek_queue(const LinkedList *queue);
+LinkedList copy_list(const LinkedList *src);
+int is_alpha_latin(const char *s);
+int is_alpha_latin_or_empty(const char *s);
+int valid_date(int d, int m, int y);
+int valid_gender(char c);
+int id_unique(const LinkedList *list, int id);
+void insert_by_age(LinkedList *list, LIST_TYPE v);
+
 
 #endif
