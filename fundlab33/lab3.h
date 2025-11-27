@@ -47,7 +47,7 @@ typedef struct {
     LinkedList *arr;
     size_t size;
     size_t cap;
-} SnapStack;
+} UndoStack;
 
 LinkedList create_list(void);
 void erase_list(LinkedList *list);
@@ -75,11 +75,11 @@ int id_unique(const LinkedList *list, int id);
 void insert_by_age(LinkedList *list, LIST_TYPE v);
 errorCode load_from_file(const char *path, LinkedList *list);
 int save_to_file(const char *path, const LinkedList *list);
-errorCode snap_init(SnapStack *s);
-errorCode snap_free(SnapStack *s);
-errorCode snap_push(SnapStack *s, const LinkedList *lst);
-errorCode snap_pop(SnapStack *s);
-LinkedList snap_top(const SnapStack *s);
+errorCode undo_init(UndoStack *s);
+errorCode undo_free(UndoStack *s);
+errorCode undo_push(UndoStack *s, const LinkedList *lst);
+errorCode undo_pop(UndoStack *s);
+LinkedList undo_top(const UndoStack *s);
 void print_all(const LinkedList *list);
 void find_by_id(const LinkedList *list, int id);
 void find_by_surname(const LinkedList *list, const char *surname);

@@ -2,10 +2,10 @@
 
 int main() {
     LinkedList list = create_list();
-    SnapStack snapshot_stack;
+    UndoStack undo_stack;
     size_t modification_counter = 0;
     
-    errorCode init_result = snap_init(&snapshot_stack);
+    errorCode init_result = undo_init(&undo_stack);
     if (init_result != NO_ERRORS) {
         printf("Ошибка Undo.\n");
         return 1;
@@ -28,7 +28,7 @@ int main() {
     } else {
         printf("Пустой список.\n");
     }
-    errorCode push_result = snap_push(&snapshot_stack, &list);
+    errorCode push_result = undo_push(&undo_stack, &list);
     if (push_result != NO_ERRORS) {
         printf("Ошибка Undo.\n");
         return 1;
@@ -92,8 +92,8 @@ int main() {
                     continue;
                 }
                 insert_by_age(&list, new_liver);
-                errorCode snapshot_result = snap_push(&snapshot_stack, &list);
-                if (snapshot_result != NO_ERRORS) {
+                errorCode undo_result = undo_push(&undo_stack, &list);
+                if (undo_result != NO_ERRORS) {
                     printf("Ошибка Undo.\n");
                 }
                 modification_counter++;
@@ -124,8 +124,8 @@ int main() {
                     continue;
                 }
                 delete_at_list(&list, node_index);
-                errorCode snapshot_result = snap_push(&snapshot_stack, &list);
-                if (snapshot_result != NO_ERRORS) {
+                errorCode undo_result = undo_push(&undo_stack, &list);
+                if (undo_result != NO_ERRORS) {
                     printf("Ошибка Undo.\n");
                 }
                 modification_counter++;
@@ -246,8 +246,8 @@ int main() {
                 
                 insert_by_age(&list, updated_liver);
                 
-                errorCode snapshot_result = snap_push(&snapshot_stack, &list);
-                if (snapshot_result != NO_ERRORS) {
+                errorCode undo_result = undo_push(&undo_stack, &list);
+                if (undo_result != NO_ERRORS) {
                     printf("Ошибка сохранения состояния после изменения\n");
                 }
                 
@@ -284,16 +284,16 @@ int main() {
                 }
                 printf("Выполняется откат последних %zu модификаций...\n", undo_count);
                 for (size_t i = 0; i < undo_count; ++i) {
-                    if (snapshot_stack.size > 1) {
-                        snap_pop(&snapshot_stack);
+                    if (undo_stack.size > 1) {
+                        undo_pop(&undo_stack);
                     } else {
-                        snap_pop(&snapshot_stack);
+                        undo_pop(&undo_stack);
                         break;
                     }
                 }
                 delete_list(&list);
-                if (snapshot_stack.size > 0) {
-                    LinkedList restored_list = snap_top(&snapshot_stack);
+                if (undo_stack.size > 0) {
+                    LinkedList restored_list = undo_top(&undo_stack);
                     list = restored_list;
                 } else {
                     list = create_list();
@@ -304,8 +304,8 @@ int main() {
             } 
             case 9: {
                 erase_list(&list);
-                errorCode snapshot_result = snap_push(&snapshot_stack, &list);
-                if (snapshot_result != NO_ERRORS) {
+                errorCode undo_result = undo_push(&undo_stack, &list);
+                if (undo_result != NO_ERRORS) {
                     printf("Ошибка сохранения состояния после очистки\n");
                 }
                 
@@ -320,7 +320,7 @@ int main() {
         }
     }
     delete_list(&list);
-    snap_free(&snapshot_stack);
+    undo_free(&undo_stack);
     printf("Программа завершена.\n");
     return 0;
 }

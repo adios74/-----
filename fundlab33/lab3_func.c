@@ -579,7 +579,7 @@ int save_to_file(const char *path, const LinkedList *list) {
     return 1;
 }
 
-errorCode snap_init(SnapStack *s) {
+errorCode undo_init(UndoStack *s) {
     if (s == NULL) {
         return CONVERTION_ERROR;
     }
@@ -589,7 +589,7 @@ errorCode snap_init(SnapStack *s) {
     return NO_ERRORS;
 }
 
-errorCode snap_free(SnapStack *s) {
+errorCode undo_free(UndoStack *s) {
     if (s == NULL) {
         return CONVERTION_ERROR;
     }
@@ -604,7 +604,7 @@ errorCode snap_free(SnapStack *s) {
     return NO_ERRORS;
 }
 
-errorCode snap_push(SnapStack *s, const LinkedList *lst) {
+errorCode undo_push(UndoStack *s, const LinkedList *lst) {
     if (s == NULL || lst == NULL) {
         return CONVERTION_ERROR;
     }
@@ -630,7 +630,7 @@ errorCode snap_push(SnapStack *s, const LinkedList *lst) {
     return NO_ERRORS;
 }
 
-errorCode snap_pop(SnapStack *s) {
+errorCode undo_pop(UndoStack *s) {
     if (s == NULL) {
         return CONVERTION_ERROR;
     }
@@ -643,7 +643,7 @@ errorCode snap_pop(SnapStack *s) {
     return NO_ERRORS;
 }
 
-LinkedList snap_top(const SnapStack *s) {
+LinkedList undo_top(const UndoStack *s) {
     if (s == NULL || s->size == 0) {
         return create_list();
     }
