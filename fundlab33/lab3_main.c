@@ -291,7 +291,7 @@ int main() {
                         break;
                     }
                 }
-                delete_list(&list);
+                erase_list(&list);
                 if (undo_stack.size > 0) {
                     LinkedList restored_list = undo_top(&undo_stack);
                     list = restored_list;
@@ -319,7 +319,7 @@ int main() {
             }
         }
     }
-    delete_list(&list);
+    erase_list(&list);
     undo_free(&undo_stack);
     printf("Программа завершена.\n");
     return 0;

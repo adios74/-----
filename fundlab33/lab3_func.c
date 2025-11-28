@@ -76,10 +76,13 @@ errorCode convertToDouble(const char* num, double *answer) {
 
 void clean_input_string(char *buffer) {
     char *newline = strchr(buffer, '\n');
-    if (newline) *newline = '\0';
+    if (newline) {
+        *newline = '\0';
+    }
     newline = strchr(buffer, '\r');
-    if (newline) *newline = '\0';
-    
+    if (newline) {
+        *newline = '\0';
+    }    
     char *start = buffer;
     while (isspace((unsigned char)*start)) {
         start++;
@@ -115,6 +118,7 @@ void erase_list(LinkedList *list) {
 
 void delete_list(LinkedList *list) {
     erase_list(list);
+    free(list);
 }
 
 errorCode push_back_list(LinkedList *list, LIST_TYPE value) {
@@ -199,19 +203,19 @@ LIST_TYPE* pop_front_list(LinkedList *list) {
 
 LIST_TYPE* get_at_list(const LinkedList *list, size_t index) {
     if (index >= list->size) {
-        printf("Индекс вне диапазона\n");
+        printf("Индекс вне диапазона.\n");
         return NULL;
     }
     Node *cur;
     size_t i;
     if (index < list->size / 2) {
         cur = list->head;
-        for (i = 0; i < index; ++i) {
+        for (i = 0; i < index; i++) {
             cur = cur->next;
         }
     } else {
         cur = list->tail;
-        for (i = list->size - 1; i > index; --i) {
+        for (i = list->size - 1; i > index; i--) {
             cur = cur->prev;
         }
     }
@@ -225,7 +229,7 @@ LIST_TYPE* get_at_list(const LinkedList *list, size_t index) {
 
 errorCode insert_at_list(LinkedList *list, size_t index, LIST_TYPE value) {
     if (index > list->size) {
-        fprintf(stderr, "Индекс вне диапазона\n");
+        printf("Индекс вне диапазона.\n");
         return INPUT_ERROR;
     }
     if (index == 0) { 
@@ -240,12 +244,12 @@ errorCode insert_at_list(LinkedList *list, size_t index, LIST_TYPE value) {
     size_t i;
     if (index < list->size / 2) {
         cur = list->head;
-        for (i = 0; i < index; ++i) {
+        for (i = 0; i < index; i++) {
             cur = cur->next;
         }
     } else {
         cur = list->tail;
-        for (i = list->size - 1; i > index; --i) {
+        for (i = list->size - 1; i > index; i--) {
             cur = cur->prev;
         }
     }
@@ -264,7 +268,7 @@ errorCode insert_at_list(LinkedList *list, size_t index, LIST_TYPE value) {
 
 errorCode delete_at_list(LinkedList *list, size_t index) {
     if (index >= list->size) {
-        fprintf(stderr, "Индекс вне диапазона\n");
+        printf("Индекс вне диапазона.\n");
         return INPUT_ERROR;
     }
     if (index == 0) { 
@@ -285,12 +289,12 @@ errorCode delete_at_list(LinkedList *list, size_t index) {
     size_t i;
     if (index < list->size / 2) {
         cur = list->head;
-        for (i = 0; i < index; ++i) {
+        for (i = 0; i < index; i++) {
             cur = cur->next;
         }
     } else {
         cur = list->tail;
-        for (i = list->size - 1; i > index; --i) {
+        for (i = list->size - 1; i > index; i--) {
             cur = cur->prev;
         }
     }
@@ -591,10 +595,10 @@ errorCode undo_init(UndoStack *s) {
 
 errorCode undo_free(UndoStack *s) {
     if (s == NULL) {
-        return CONVERTION_ERROR;
+        return INPUT_ERROR;
     }
     for (size_t i = 0; i < s->size; ++i) {
-        delete_list(&s->arr[i]);
+        erase_list(&s->arr[i]);
     }
     free(s->arr);
     s->arr = NULL;
@@ -606,7 +610,7 @@ errorCode undo_free(UndoStack *s) {
 
 errorCode undo_push(UndoStack *s, const LinkedList *lst) {
     if (s == NULL || lst == NULL) {
-        return CONVERTION_ERROR;
+        return INPUT_ERROR;
     }
     if (s->size == s->cap) {
         size_t new_capacity;
@@ -632,7 +636,7 @@ errorCode undo_push(UndoStack *s, const LinkedList *lst) {
 
 errorCode undo_pop(UndoStack *s) {
     if (s == NULL) {
-        return CONVERTION_ERROR;
+        return INPUT_ERROR;
     }
     if (s->size == 0) {
         return NO_ERRORS;
