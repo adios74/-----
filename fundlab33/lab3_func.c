@@ -641,7 +641,7 @@ errorCode undo_pop(UndoStack *s) {
     if (s->size == 0) {
         return NO_ERRORS;
     }
-    delete_list(&s->arr[s->size - 1]);
+    erase_list(&s->arr[s->size - 1]);
     s->size--;
     
     return NO_ERRORS;

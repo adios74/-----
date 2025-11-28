@@ -1,6 +1,12 @@
-[1] S = 58 - 12 + 4 ^ 2 * 1 * -1 - 56 / 2
- |S=2 | Assignment
-[2] k - 1 = 2
- |S=2 | Error
-[3] K - 1 = B
- |S=2 | Error
+[1] A = 1
+ |A=1 | Assignment
+[2] AB = 2
+ |A=1 | Error
+[3] A = 12
+ |A=12 | Assignment
+[4] print(A)
+ |A=12 | Print
+[5] print(A - A)
+ |A=12 | Print
+[6] print(A + B)
+ |A=12 | Error
